@@ -95,8 +95,8 @@ export function rankingBook(input:Ranked[],title:string,cur:string){
   const files:Record<string,string>={...template}
   files['xl/workbook.xml']=files['xl/workbook.xml'].replace('name="SPX"','name="Ranking"')
   files[drawing]=files[drawing].replace('<xdr:row>24','<xdr:row>'+anchor)
-  const header=['Mercado','Referencia','Inicio','Nivel '+cur,'Última fecha','Nivel '+cur,'Retorno',dual?'ETF ref.':'Estado',...(dual?['Retorno ref.','Dif. (pp)']:[])]
-  let body=row(3,cell('B3','SIGAL · Rendimientos referenciales · Fuentes en Metodología'+(list.some(r=>r.lag)?' · Series con rezago':'')))
+  const header=['Mercado','Referencia','Inicio',(title.includes('con repartos')?'Base ajust. ':'Nivel ')+cur,'Última fecha','Nivel '+cur,'Retorno',dual?'ETF ref.':'Estado',...(dual?['Retorno ref.','Dif. (pp)']:[])]
+  let body=row(3,cell('B3',title.includes('con repartos')?'ETF de EE.UU. con reinversión bruta en la fecha ex. Nivel inicial ajustado.':'SIGAL · Rendimientos referenciales · Fuentes en Metodología'+(list.some(r=>r.lag)?' · Series con rezago':'')))
   body+=row(first-1,header.map((h,i)=>cell('BCDEFGHIJK'[i]+(first-1),h,11)).join(''))
   for(const [i,r] of list.entries()){
     const j=first+i

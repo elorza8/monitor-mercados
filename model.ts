@@ -2,7 +2,9 @@ import type {Positioning} from './cot.ts'
 export type Currency = 'USD' | 'CLP'
 export type Point = [string, number]
 export type Quote = { usd: Point[], clp: Point[], checked: string, warning?: string, prior?:{usd:Point[],clp:Point[]} }
-export type Snapshot = {cot?:Positioning,year: number, checked: string, quotes: Record<string,Quote>, fx: Point[], errors:string[]}
+export type Distribution={ex:string,amount:number,pay?:string,close?:number}
+export type Income={checked:string,events:Record<string,Distribution[]>,issues:string[]}
+export type Snapshot = {income?:Income,reinvest?:boolean,cot?:Positioning,year: number, checked: string, quotes: Record<string,Quote>, fx: Point[], errors:string[]}
 export const basket = ['GOOGL','AMZN','AAPL','META','MSFT','NVDA','TSLA']
 export const markets = [
   {id:'sp',region:'Estados Unidos',name:'S&P 500',ticker:'SPX Index',symbol:'^GSPC',type:'Acciones',unit:'USD'},

@@ -1,3 +1,4 @@
+import {returns,etfLabel,fileFor} from './returns.ts'
 import {markets,santiago,type Currency,type Snapshot} from './model.ts'
 import {ranking,views,periods,type View,type Period} from './rank.ts'
 import {countries} from './universe.ts'
@@ -13,22 +14,24 @@ export function individualName(items:{id:string,cur:Currency}[],compare:string){
   if(items.length===1)return items[0].id+'-'+items[0].cur+'.xlsx'
   return markets.every(m=>items.some(i=>i.id===m.id))?'reportes-'+items[0].cur+'.xlsx':''
 }
-export function excelFiles(data:Snapshot){
+export function excelFiles(raw:Snapshot){
   const books=new Map<string,()=>Uint8Array>()
+  for(const data of raw.income?[raw,returns(raw,true)]:[raw]){
   for(const cur of ['USD','CLP'] as Currency[]){
     for(const view of Object.keys(views) as View[]){
       for(const period of Object.keys(periods) as Period[]){
         for(const zone of view==='countries'?zones:['']){
           const rows=ranking(data,cur,period,view,zone)
           if(!rows.some(r=>r.value!==null))continue
-          const title=[views[view],periods[period],cur,zone,santiago(new Date(data.checked))].filter(Boolean).join(' · ')
-          books.set(rankingName(view,period,cur,zone),()=>rankingBook(rows,title,cur))
+          const title=[views[view],periods[period],cur,zone,etfLabel(data),santiago(new Date(data.checked))].filter(Boolean).join(' · ')
+          books.set(fileFor(data,rankingName(view,period,cur,zone)),()=>rankingBook(rows,title,cur))
         }
       }
     }
     const reports=markets.map(m=>report(data,{id:m.id,cur})).filter(r=>r!==null)
-    for(const r of reports)books.set(r.instrument.id+'-'+cur+'.xlsx',()=>workbook([r]))
-    if(reports.length)books.set('reportes-'+cur+'.xlsx',()=>workbook(reports))
+    for(const r of reports)books.set(fileFor(data,r.instrument.id+'-'+cur+'.xlsx'),()=>workbook([r]))
+    if(reports.length)books.set(fileFor(data,'reportes-'+cur+'.xlsx'),()=>workbook(reports))
+  }
   }
   return books
 }

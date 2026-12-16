@@ -96,3 +96,29 @@ const pairData={year:2026,checked:'2026-12-16T18:00:00Z',quotes:{RSP:{usd:pts.sl
 const matched=ranking(pairData,'USD','week','equal').find(x=>x.id==='RSP')
 assert.equal(matched.last[0],'2026-12-14')
 close(matched.value,matched.ref)
+import {reinvested,returns} from './returns.ts'
+const evt=[{ex:'2026-06-15',amount:0.338841},{ex:'2026-12-15',amount:15.601662,pay:'2026-12-18'}]
+const prices=[['2025-12-31',94.02],['2026-06-15',119.78],['2026-12-11',99.95],['2026-12-14',98.41],['2026-12-15',81.36],['2026-12-16',82.2]]
+const example={usd:prices,clp:prices.map(([d,x],i)=>[d,x*(900+i)]),checked:'2026-12-16T16:00:00Z'}
+const tr=reinvested(example,evt)
+close(performance(tr.usd.slice(3,5)),100*((81.36+15.601662)/98.41-1))
+close(performance(tr.usd.slice(4)),100*(82.2/81.36-1))
+close(performance(tr.usd),100*(82.2/94.02*(1+.338841/119.78)*(1+15.601662/81.36)-1))
+close(performance(tr.clp),100*((1+performance(tr.usd)/100)*905/900-1))
+close(performance(tr.usd.slice(2)),100*(82.2/99.95*(1+15.601662/81.36)-1))
+assert.equal(tr.usd.at(-1)[1],82.2)
+assert.equal(example.usd[0][1],94.02)
+const total=returns(data,true)
+assert.equal(returns(total,true),total)
+assert.equal(returns(data,false),data)
+if(data.income){
+  assert.equal(data.income.events.asia?.length>0||data.income.issues.includes('asia'),true)
+  for(const [id,q] of Object.entries(total.quotes)){
+    if(!data.income.events[id])assert.deepEqual(q,data.quotes[id])
+    else if(q.usd.length>=2){
+      assert.equal(q.usd.at(-1)[1],data.quotes[id].usd.at(-1)[1])
+      assert.ok(performance(q.usd)+1e-8>=performance(data.quotes[id].usd))
+    }
+  }
+}
+console.log('EEMA: precio, pago en fecha ex, YTD, semana y conversión a CLP correctos.')

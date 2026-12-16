@@ -6,6 +6,7 @@ import {countries} from './universe'
 import world from './world.json'
 import {rankingBook} from './workbook'
 import {date,number,percent,tone} from './visuals'
+import {etfLabel,fileFor} from './returns'
 import {rankingName} from './files'
 import {downloadBook,saveImage,OpenExcel} from './reports'
 
@@ -85,7 +86,7 @@ function Bars({rows,title,dual,filename,currency,file}:{file:string,currency:Cur
     {error&&<small role="alert">No se pudo generar el PNG.</small>}
   </section>
 }
-function World({rows,period,cur,filename}:{rows:Ranked[],period:Period,cur:Currency,filename:string}){
+function World({rows,period,cur,filename,mode}:{mode:string,rows:Ranked[],period:Period,cur:Currency,filename:string}){
   const [selected,select]=useState('CL')
   const [hover,setHover]=useState('')
   const [error,setError]=useState(false)
@@ -95,7 +96,7 @@ function World({rows,period,cur,filename}:{rows:Ranked[],period:Period,cur:Curre
   const limit=period==='ytd'?20:period==='day'?3:6
   const plus=rows.filter(r=>r.value!==null&&r.value>0).length
   const minus=rows.filter(r=>r.value!==null&&r.value<0).length
-  const title='Mapa bursátil · '+periods[period]+' · '+cur
+  const title='Mapa bursátil · '+periods[period]+' · '+cur+' · '+mode
   const action=(iso:string)=>({onMouseEnter:()=>setHover(iso),onMouseLeave:()=>setHover(''),onClick:()=>{select(iso);setHover('')}})
   async function image(){
     if(!ref.current)return
@@ -134,11 +135,15 @@ function World({rows,period,cur,filename}:{rows:Ranked[],period:Period,cur:Curre
     {error&&<small role="alert">No se pudo generar el PNG.</small>}
   </section>
 }
-export function Pulse({data,cur,loading,update}:{data:Snapshot,cur:Currency,loading:boolean,update:()=>void}){
+export function Pulse({raw,setIncome,data,cur,loading,update}:{raw:Snapshot,setIncome:(b:boolean)=>void,data:Snapshot,cur:Currency,loading:boolean,update:()=>void}){
   const [period,change]=useState<Period>('ytd'),[view,switchTo]=useState<View>('assets'),[zone,filter]=useState('')
   const day=santiago(new Date(data.checked)),{start}=limits(period,day)
   const rows=ranking(data,cur,period,view,zone),geo=ranking(data,cur,period,'countries')
-  const filename='SIGAL-'+period+'-'+cur+'-'+day
+  const mode=etfLabel(data)
+  const filename='SIGAL-'+period+'-'+cur+'-'+day+(data.reinvest?'-reinv':'-precio')
+  const asia=rows.find(r=>r.id==='asia')
+  const ex=raw.income?.events.asia?.findLast(p=>!!asia?.first&&!!asia?.last&&p.ex>asia.first[0]&&p.ex<=asia.last[0])
+  const priceReturn=ex?ranking(raw,cur,period,view).find(r=>r.id==='asia')?.value:null
   const local=location.protocol==='file:'
   const largeMoves=ranking(data,cur,'day',view,zone).filter(r=>r.value!==null&&Math.abs(r.value)>=10)
   const info=period==='ytd'?'Desde el último cierre de '+(data.year-1):period==='day'?'Últimas dos observaciones por mercado':'Semana del '+date(start,true)
@@ -146,15 +151,18 @@ export function Pulse({data,cur,loading,update}:{data:Snapshot,cur:Currency,load
     <div className="pulseControls">
       <div className="periods" role="group" aria-label="Horizonte">{(Object.keys(periods) as Period[]).map(k=><button key={k} aria-pressed={k===period} onClick={()=>change(k)}>{periods[k]}</button>)}</div>
       <span>{info}</span>
+      {raw.income&&<div className="incomeSwitch"><span>ETF en EE.UU.</span><div className="periods" role="group" aria-label="Retorno de ETF en EE.UU."><button aria-pressed={!!data.reinvest} onClick={()=>setIncome(true)}>Con repartos</button><button aria-pressed={!data.reinvest} onClick={()=>setIncome(false)}>Solo precio</button></div></div>}
       {local?<small>Archivo sin conexión · datos guardados</small>:<button className="sync" onClick={update} disabled={loading}><RefreshCw size={15} className={loading?'spin':''}/>{loading?'Consultando…':'Cada 15 min'}</button>}
     </div>
     <div className="sections" role="group" aria-label="Contenido del ranking">{(Object.keys(views) as View[]).map(k=><button key={k} aria-pressed={view===k} onClick={()=>switchTo(k)}>{views[k]}</button>)}
       {view==='countries'&&<select aria-label="Filtrar ranking por región" value={zone} onChange={e=>filter(e.target.value)}><option value="">Todas las regiones</option>{zones.map(r=><option key={r}>{r}</option>)}</select>}
     </div>
     <div className="pulseGrid">
-      <Bars file={rankingName(view,period,cur,zone)} currency={cur} rows={rows} dual={view==='equal'} title={views[view]+' · '+periods[period]+' · '+cur+(view==='countries'&&zone?' · '+zone:view==='sectors'||view==='equal'?' · EE.UU.':'')} filename={filename+'-'+view}/>
-      <World rows={geo} cur={cur} period={period} filename={filename+'-Mapa'}/>
+      <Bars file={fileFor(data,rankingName(view,period,cur,zone))} currency={cur} rows={rows} dual={view==='equal'} title={views[view]+' · '+periods[period]+' · '+cur+(view==='countries'&&zone?' · '+zone:view==='sectors'||view==='equal'?' · EE.UU.':'')+' · '+mode} filename={filename+'-'+view}/>
+      <World mode={mode} rows={geo} cur={cur} period={period} filename={filename+'-Mapa'}/>
     </div>
+    {ex&&<div className="incomeNote"><b>EEMA · Asia emergente</b><span>Reparto de US$ {number(ex.amount,6)} por cuota el {date(ex.ex,true)} (fecha ex). {data.reinvest?'Retorno solo por precio en el período '+percent(priceReturn??null)+'.':'El retorno mostrado excluye el reparto.'}</span><a href="https://www.ishares.com/us/products/239629/" target="_blank" rel="noreferrer">iShares ↗</a></div>}
+    {data.reinvest&&raw.income?.issues.length!==0&&<div className="quality">Hay repartos sin verificar. Se mantiene el último historial disponible para {raw.income?.issues.map(id=>id==='asia'?'EEMA':id.toUpperCase()).join(', ')}.</div>}
     {period!=='previous'&&largeMoves.length>0&&<div className="quality">Variación entre las dos últimas observaciones de al menos 10% en valor absoluto · {largeMoves.map(r=>r.symbol).join(', ')}. Conviene verificar el precio y posibles ajustes antes de usarlo en un informe.</div>}
     <div className="fineprint"><span>{view==='assets'?'Bonos Chile usa CFIETFCC, de deuda corporativa local. ':view==='equal'?'Igual peso frente a capitalización en el S&P 500 y sus sectores, usando las últimas fechas comunes. ':view==='sectors'?'ETF sectoriales del S&P 500. ':''}Mapa con índices y ETF en USD o su equivalente en pesos.</span><span>Precios referenciales · La sesión en curso puede variar.</span></div>
   </>

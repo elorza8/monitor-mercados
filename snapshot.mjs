@@ -1,3 +1,4 @@
+import {distributions} from './distributions.ts'
 import {cloud} from './cloud.ts'
 import {refresh} from './provider.ts'
 import {performance} from './model.ts'
@@ -12,11 +13,13 @@ if(process.env.PREVIOUS_SITE){
     const response=await fetch(base.href.replace(/\/$/,'')+'/data.json',{signal:AbortSignal.timeout(10000),redirect:'error'})
     if(response.ok){
       const candidate=await response.json()
-      if(candidate?.quotes?.cl?.clp?.length&&candidate.checked>last.checked&&Date.parse(candidate.checked)<=Date.now())last=candidate
+      if(candidate?.quotes?.cl?.clp?.length&&candidate.checked>last.checked&&Date.parse(candidate.checked)<=Date.now())last={...candidate,income:candidate.income??last.income}
     }
   }catch{console.log('Se usa el corte incluido en el proyecto.')}
 }
 const data=process.env.GITHUB_ACTIONS==='true'?await cloud(last):await refresh(last)
+data.income=await distributions(data,last?.income)
+console.log('Repartos pendientes',data.income.issues)
 console.log('Consultadas',Object.keys(data.quotes).length,'Con rezago',data.errors)
 for(const [id,v] of Object.entries(data.quotes).slice(0,12))console.log(id,v.usd[0],v.usd.at(-1),performance(v.usd)?.toFixed(2))
 if(Object.keys(data.quotes).length>=12&&data.errors.length<15)await writeFile(file,JSON.stringify(data)+'\n')

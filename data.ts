@@ -23,7 +23,7 @@ export function report(data:Snapshot,row:RequestRow,compare=''){
       ytd:value/base[1]-1,level:other?100*value/base[1]:value,
       refDate:p?.[0],refValue:p?.[1],refLevel:p&&refBase?100*p[1]/refBase[1]:undefined}
   })
-  const name=(m:Market)=>m.id==='mag'?'Magníficos 7 (est.)':m.name
+  const name=(m:Market)=>data.income?.events[m.id]?m.name+(data.reinvest?' (con repartos)':' (precio)'):m.id==='mag'?'Magníficos 7 (est.)':m.name
   const title=other?name(instrument)+' vs. '+name(other)+' ('+row.cur+', base 100)':name(instrument)+' en '+row.cur
   const source=(m:Market)=>m.id==='cl'?'https://datosmacro.expansion.com/bolsa/chile':m.id==='mag'?'https://assets.bbhub.io/professional/sites/10/Bloomberg-Magnificent-7-Index-Methodology.pdf':'https://finance.yahoo.com/quote/'+encodeURIComponent(m.symbol)+'/history/'
   const latest=rows.at(-1)!

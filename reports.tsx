@@ -5,6 +5,7 @@ import {type Report,report,scaleFor} from './data'
 import {date,number,percent,tone,Emblem} from './visuals'
 
 import {ExternalLink} from 'lucide-react'
+import {fileFor} from './returns'
 import {individualName} from './files'
 import {workbook} from './workbook'
 export const SnapshotContext=createContext<Snapshot|null>(null)
@@ -27,9 +28,9 @@ export function OpenExcel({file}:{file:string}){
 export function ExcelLinks({items,compare='',compact=false}:{items:{id:string,cur:Currency}[],compare?:string,compact?:boolean}){
   const data=useContext(SnapshotContext)
   if(!data||!items.length)return null
-  return <div className="xlLinks"><OpenExcel file={individualName(items,compare)}/><button className="xlsx" onClick={()=>{
+  return <div className="xlLinks"><OpenExcel file={fileFor(data,individualName(items,compare))}/><button className="xlsx" onClick={()=>{
     const sheets=items.map(item=>report(data,item,compare)).filter(r=>r!==null)
-    if(sheets.length)downloadBook(workbook(sheets),'SIGAL-'+(sheets.length===1?sheets[0].tab:'Reportes')+'-'+data.checked.slice(0,10))
+    if(sheets.length)downloadBook(workbook(sheets),'SIGAL-'+(sheets.length===1?sheets[0].tab:'Reportes')+(data.reinvest?'-reinv-':'-precio-')+data.checked.slice(0,10))
   }} title="Descargar libro con gráficos editables">{compact?<Download size={16}/>:<FileSpreadsheet size={18}/>}<span>{compact?'Excel':'Descargar Excel'}</span></button></div>
 }
 export function ViewSwitch({gallery,setGallery}:{gallery:boolean,setGallery:(on:boolean)=>void}){

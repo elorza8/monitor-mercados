@@ -67,3 +67,9 @@ main.wrap{padding-top:19px}.pulseControls{gap:16px;flex-wrap:wrap;color:#526986;
 @media(max-width:650px){button.openOffice,.exports button.openOffice{display:none}}
 .quality{font-size:.775rem;line-height:1.5;border-left:3px solid #dda239;color:#715020;padding:7px 12px;margin-top:11px;background:#fff9ec}
 @media(min-width:921px) and (max-width:1050px){.exports button.openOffice{padding:6px}.boxTitle{gap:3px}.exports{gap:4px}.boxTitle h2{font-size:.95rem}}
+.incomeSwitch,.incomeNote,.incomeList>div{display:flex;align-items:center;gap:10px}.incomeSwitch{margin-left:auto}.pulseControls .incomeSwitch+button,.pulseControls .incomeSwitch+small{margin-left:0}.incomeSwitch .periods button{padding-inline:12px}.incomeNote{margin-top:12px;font-size:.795rem;line-height:1.55;color:#365579;background:#e7f1fe;border-radius:8px;padding:10px 14px;flex-wrap:wrap;gap:4px 14px}.incomeNote a{margin-left:auto}.etfFoot{font-size:.75rem;color:var(--muted);margin-top:8px}.incomeList{margin:16px 0;font-size:.8rem}.incomeList>div{padding:9px 0;border-bottom:1px solid var(--line);justify-content:space-between;flex-wrap:wrap}.incomeList a{display:inline-block;margin-top:8px}.incomeList h3{margin:0}
+@media(max-width:1220px){.pulseControls>span{display:none}}
+@media(max-width:1000px){.incomeSwitch>span{display:none}}
+@media(max-width:900px){.incomeSwitch{order:4;margin-left:0}.incomeSwitch>span{display:block}}
+@media(max-width:635px){.pulseControls{justify-content:space-between}.pulseControls>.periods{order:0}.incomeSwitch{order:1;gap:5px;font-size:.67rem}.pulseControls .incomeSwitch+button,.pulseControls .incomeSwitch+small{order:2}.incomeSwitch .periods{width:auto}.incomeSwitch .periods button{padding:0 7px;height:25px}.incomeNote{font-size:.73rem}.incomeNote a{margin-left:0}}
+@media(max-width:420px){.incomeSwitch>span{display:none}}

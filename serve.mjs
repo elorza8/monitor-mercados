@@ -1,3 +1,4 @@
+import {distributions} from './distributions.ts'
 import {excelFiles} from './files.ts'
 import http from 'node:http'
 import {readFile,rename,writeFile} from 'node:fs/promises'
@@ -21,6 +22,7 @@ async function update(){
   if(Math.floor(+previous/900000)===k&&reportDay(previous)===reportDay(now))return
   pending=refresh(current,now).then(async next=>{
     if(Object.keys(next.quotes).length<12||next.errors.length>=15)throw Error('Faltan cotizaciones. Se conserva el último corte.')
+    next.income=await distributions(next,current.income)
     await writeFile(source+'.tmp',JSON.stringify(next))
     await rename(source+'.tmp',source)
     current=next
