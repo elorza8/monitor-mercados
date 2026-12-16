@@ -78,7 +78,7 @@ export function ReportCard({r,controls,detail=false}:{r:Report,controls?:React.R
   const font=Math.min(22,1100/r.title.length)
   const lastRef=rows.findLast(p=>p.refDate)?.refDate
   const titleId='graphic-'+(detail?'detail-':'')+m.id
-  const notes=(r.lag?'Datos con rezago. ':'')+'Fuente: '+(r.sources.some(u=>u.includes('datosmacro'))?'Datosmacro y Yahoo Finance':'Yahoo Finance')
+  const notes=(r.lag?'Datos con rezago. ':'')+'SIGAL · Fuentes en Metodología'
   return <section className={'reportCard'+(detail?' embedded':'')}>
     {!detail&&<div className="reportHead"><Emblem id={m.id}/><div><b>{m.region}</b><small>{m.ticker}</small></div><strong className={tone(latest.ytd)}>{percent(latest.ytd*100)}</strong>{controls}</div>}
     <svg ref={ref} viewBox="0 0 720 420" width="720" height="420" xmlns="http://www.w3.org/2000/svg" aria-labelledby={titleId} role="img" fontFamily="Calibri, Arial, sans-serif" fontSize="17" fill="#445466">

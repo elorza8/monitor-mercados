@@ -68,7 +68,7 @@ function Bars({rows,title,dual,filename,currency,file}:{file:string,currency:Cur
       <svg ref={ref} width="740" height={h} viewBox={'0 0 740 '+h} xmlns="http://www.w3.org/2000/svg" fontFamily="Calibri,Arial,sans-serif" fontSize="18" fill="#485b76" role="group" aria-label={title}>
         <rect x="0" y="-36" width="740" height={h+72} fill="white"/>
         <g className="printOnly" display="none"><text x="18" y="-10" fontWeight="bold" fill="#163865">{title}</text>
-        <text x="18" y={h+20} fontSize="13">Yahoo Finance · Datosmacro{dual?'   |   Azul = igual peso, gris = capitalización':''}</text><text x="642" y={h+20} fontSize="13" textAnchor="end">{asOf(rows)}</text></g>
+        <text x="18" y={h+20} fontSize="13">SIGAL · Precios referenciales{dual?'   |   Azul = igual peso, gris = capitalización':''}</text><text x="642" y={h+20} fontSize="13" textAnchor="end">{asOf(rows)}</text></g>
         <path d={'M'+pos(0)+' 3V'+(h-42)} stroke="#bdc9d9" strokeWidth="1.5"/>
         {ticks.map((v,i)=><text key={i} x={pos(v)} y={h-10} textAnchor="middle" fill="#64728b" fontSize="16">{number(v,digits)}%</text>)}
         {rows.map((r,i)=><g key={r.id} transform={'translate(0 '+(i*36+18)+')'} role="button" tabIndex={0} aria-label={label(r)+details(r)} onFocus={()=>pick(r.id)} onMouseEnter={()=>pick(r.id)} onClick={()=>pick(r.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')pick(r.id)}}>
@@ -114,7 +114,7 @@ function World({rows,period,cur,filename}:{rows:Ranked[],period:Period,cur:Curre
         <text x="30" y="-9" fontWeight="bold" fontSize="27">{title}</text><text x="1040" y="-9" textAnchor="end" fontSize="20">{asOf(rows)}</text>
         {colors.map((c,i)=><rect key={i} x={335+i*45} y="470" width="45" height="15" fill={c}/>)}
         <text x="320" y="484" textAnchor="end" fontSize="20">≤ −{limit}%</text><text x="756" y="484" fontSize="20">≥ +{limit}%</text>
-        <text x="540" y="521" fontSize="17" textAnchor="middle">Mercados de renta variable · Gris sin cobertura o sin variación · Yahoo Finance y Datosmacro</text>
+        <text x="540" y="521" fontSize="17" textAnchor="middle">Mercados de renta variable · Gris sin cobertura o sin variación · SIGAL · Fuentes en el monitor</text>
       </g>
       {world.map(({iso,d,name})=>{
         const r=byIso.get(iso),on=active.iso===iso

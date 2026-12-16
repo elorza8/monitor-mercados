@@ -14,7 +14,7 @@ function worksheet(r:Report){
   const n=27+r.rows.length
   const head=r.label+' en '+r.cur+' ('+r.year+')'
   let body=row(3,cell('B3',r.tab)+cell('C3',r.instrument.ticker)+cell('F3','YTD',7)+cell('G3',r.latest.ytd,6,'E'+n)+cell('H3',date(r.latest.date),16,'C'+n)+(r.lag?cell('I3','Con rezago'):''))
-  body+=row(26,cell('B26','Fuente')+cell('C26',r.instrument.id==='cl'?'Datosmacro':r.instrument.id==='mag'?'Metodología':'Yahoo Finance',8)+(r.other?cell('G26','Referencia')+cell('H26',r.other.ticker.split(' ')[0],8):''))
+  body+=row(26,cell('B26','Fuente')+cell('C26',r.instrument.id==='mag'?'Metodología':'Historial',8)+(r.other?cell('G26','Referencia')+cell('H26',r.other.ticker.split(' ')[0],8):''))
   const labels=['Mes','Fecha','Nivel '+r.cur,'YTD','Base 100',...(r.other?['Fecha ref.','Ref. '+r.cur,'Base 100 ref.']:[])]
   body+=row(27,labels.map((label,i)=>cell('BCDEFGHI'[i]+'27',label,11)).join(''))
   r.rows.forEach((p,i)=>{
@@ -96,7 +96,7 @@ export function rankingBook(input:Ranked[],title:string,cur:string){
   files['xl/workbook.xml']=files['xl/workbook.xml'].replace('name="SPX"','name="Ranking"')
   files[drawing]=files[drawing].replace('<xdr:row>24','<xdr:row>'+anchor)
   const header=['Mercado','Referencia','Inicio','Nivel '+cur,'Última fecha','Nivel '+cur,'Retorno',dual?'ETF ref.':'Estado',...(dual?['Retorno ref.','Dif. (pp)']:[])]
-  let body=row(3,cell('B3','Yahoo Finance y Datosmacro · Rendimientos de precio referenciales'+(list.some(r=>r.lag)?' · Series con rezago':'')))
+  let body=row(3,cell('B3','SIGAL · Rendimientos referenciales · Fuentes en Metodología'+(list.some(r=>r.lag)?' · Series con rezago':'')))
   body+=row(first-1,header.map((h,i)=>cell('BCDEFGHIJK'[i]+(first-1),h,11)).join(''))
   for(const [i,r] of list.entries()){
     const j=first+i

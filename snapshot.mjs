@@ -1,3 +1,4 @@
+import {cloud} from './cloud.ts'
 import {refresh} from './provider.ts'
 import {performance} from './model.ts'
 import {writeFile,readFile} from 'node:fs/promises'
@@ -15,7 +16,7 @@ if(process.env.PREVIOUS_SITE){
     }
   }catch{console.log('Se usa el corte incluido en el proyecto.')}
 }
-const data=await refresh(last)
+const data=process.env.GITHUB_ACTIONS==='true'?await cloud(last):await refresh(last)
 console.log('Consultadas',Object.keys(data.quotes).length,'Con rezago',data.errors)
 for(const [id,v] of Object.entries(data.quotes).slice(0,12))console.log(id,v.usd[0],v.usd.at(-1),performance(v.usd)?.toFixed(2))
 if(Object.keys(data.quotes).length>=12&&data.errors.length<15)await writeFile(file,JSON.stringify(data)+'\n')
