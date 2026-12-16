@@ -1,4 +1,4 @@
-# SIGAL · Monitor geográfico
+# · Monitor geográfico
 
 Monitor público de precios y posiciones en mercados internacionales. Se actualiza con GitHub Actions y se publica en GitHub Pages.
 
