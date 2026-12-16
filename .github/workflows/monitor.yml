@@ -1,0 +1,58 @@
+name: Monitor SIGAL
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '10,25,40,55 8-19 * * 1-5'
+      timezone: 'America/Santiago'
+    - cron: '0 17 * * *'
+      timezone: 'America/Santiago'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sigal-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Actualizar datos
+        run: npm run update
+        env:
+          PREVIOUS_SITE: ${{ steps.pages.outputs.base_url }}
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
