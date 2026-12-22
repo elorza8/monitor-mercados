@@ -42,12 +42,16 @@ function History({series,p,mode,range}:{series:Observation[],p:Position,mode:Tre
     const x1=report?84:51,x2=w-(report?50:14),y1=report?110:14,y2=h-(report?78:34)
     const x=(j:number)=>x1+(times[j]-times[0])/(times.at(-1)!-times[0])*(x2-x1)
     const y=(v:number)=>y2-(v/step-low)/(high-low)*(y2-y1)
-    const labels=Math.max(2,Math.min(series.length,Math.floor((x2-x1)/107)+1))
+    // Reserve space for both endpoint labels, including at the larger PNG font size.
+    const withYear=range==='3A'||range==='1A'
+    const gap=withYear?(report?118:94):(report?84:68)
+    const tickX=(t:number)=>Math.max(gap/2,Math.min(w-gap/2,x(t)))
+    const labels=Math.max(2,Math.min(8,series.length,Math.floor((tickX(times.length-1)-tickX(0))/(gap+10))+1))
     const j=report?series.length-1:i
     const ticks=[0]
     for(let t=1;t<labels-1;t++){
       const idx=Math.round(t*(times.length-1)/(labels-1))
-      if(x(idx)-x(ticks.at(-1)!)>84&&x2-x(idx)>84)ticks.push(idx)
+      if(tickX(idx)-tickX(ticks.at(-1)!)>=gap&&tickX(times.length-1)-tickX(idx)>=gap)ticks.push(idx)
     }
     ticks.push(times.length-1)
     return <svg ref={report?image:undefined} viewBox={'0 0 '+w+' '+h} width={w} height={h} xmlns="http://www.w3.org/2000/svg"
@@ -66,8 +70,8 @@ function History({series,p,mode,range}:{series:Observation[],p:Position,mode:Tre
         return <g key={n}><line x1={x1} x2={x2} y1={y(v)} y2={y(v)} stroke={v===0?'#95a9c2':'#e1e8f1'} strokeWidth={v===0?1.4:1}/>
           <text x={x1-9} y={y(v)+4} textAnchor="end">{number(v,Number.isInteger(v)?0:1)}%</text></g>
       })}
-      {ticks.map((idx,t)=><text key={idx} x={x(idx)} y={y2+(report?30:24)} textAnchor={t===0?'start':t===ticks.length-1?'end':'middle'}>
-        {date(series[idx].date,range==='3A'||range==='1A')}</text>)}
+      {ticks.map(idx=><text key={idx} x={tickX(idx)} y={y2+(report?30:24)} textAnchor="middle">
+        {date(series[idx].date,withYear)}</text>)}
       {!report&&<line x1={x(j)} x2={x(j)} y1={y1} y2={y2} stroke="#91a8c4" strokeDasharray="4 3"/>}
       {keys.map(k=><g key={k}>
         <polyline points={series.map((q,t)=>x(t).toFixed(2)+','+y(share(q,k)).toFixed(2)).join(' ')} stroke={ink[k]} fill="none" strokeWidth={report?3:2.35} strokeLinejoin="round" strokeLinecap="round"/>
