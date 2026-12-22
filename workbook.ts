@@ -96,7 +96,7 @@ export function rankingBook(input:Ranked[],title:string,cur:string){
   files['xl/workbook.xml']=files['xl/workbook.xml'].replace('name="SPX"','name="Ranking"')
   files[drawing]=files[drawing].replace('<xdr:row>24','<xdr:row>'+anchor)
   const header=['Mercado','Referencia','Inicio',(title.includes('con repartos')?'Base ajust. ':'Nivel ')+cur,'Última fecha','Nivel '+cur,'Retorno',dual?'ETF ref.':'Estado',...(dual?['Retorno ref.','Dif. (pp)']:[])]
-  let body=row(3,cell('B3',title.includes('con repartos')?'ETF de EE.UU. con reinversión bruta en la fecha ex. Nivel inicial ajustado.':'SIGAL · Rendimientos referenciales · Fuentes en Metodología'+(list.some(r=>r.lag)?' · Series con rezago':'')))
+  let body=row(3,cell('B3',title.includes('con repartos')?'ETF con reinversión bruta en fecha ex. Ver conciliación y pagos bajo el ranking.':'SIGAL · Rendimientos referenciales · Fuentes en Metodología'+(list.some(r=>r.lag)?' · Series con rezago':'')))
   body+=row(first-1,header.map((h,i)=>cell('BCDEFGHIJK'[i]+(first-1),h,11)).join(''))
   for(const [i,r] of list.entries()){
     const j=first+i
@@ -105,8 +105,37 @@ export function rankingBook(input:Ranked[],title:string,cur:string){
     if(dual){
       cells+=cell('I'+j,r.refSymbol)
       if(r.ref!==null)cells+=cell('J'+j,r.ref/100,18)+cell('K'+j,r.value!-r.ref,19,'(H'+j+'-J'+j+')*100')
-    }else cells+=cell('I'+j,r.lag?'Con rezago':'')
+    }else cells+=cell('I'+j,r.note)
     body+=row(j,cells)
+  }
+  const audit=last+4
+  body+=row(audit-1,cell('B'+(audit-1),'Conciliación · '+cur+' · Los índices y futuros se mantienen según su serie de origen.',7))
+  const cols=['Mercado','Método','Inicio real','Final real','Serie original','Reinversión','Efecto (pp)','Repartos']
+  body+=row(audit,cols.map((h,i)=>cell('BCDEFGHI'[i]+audit,h,11)).join(''))
+  for(const [i,r] of list.entries()){
+    const j=audit+1+i
+    let cells=cell('B'+j,r.name)+cell('C'+j,r.method)+cell('D'+j,r.rawStart![1],17)+cell('E'+j,r.rawEnd![1],17,'G'+(first+i))
+      +cell('F'+j,r.price!/100,18,'E'+j+'/D'+j+'-1')
+    if(r.method==='ETF'){
+      if(r.total!==null)cells+=cell('G'+j,r.total/100,18,title.includes('con repartos')?'H'+(first+i):'')+cell('H'+j,r.impact!,19,'(G'+j+'-F'+j+')*100')
+      cells+=cell('I'+j,r.payouts.length)
+    }
+    body+=row(j,cells)
+  }
+  let at=audit+list.length+3
+  const cash=list.flatMap(r=>r.payouts.map(event=>({r,event})))
+  if(cash.length){
+    body+=row(at,['Referencia','Fecha ex','Pago','Moneda','Monto por cuota','Precio ex','Factor'].map((h,i)=>cell('BCDEFGH'[i]+at,h,11)).join(''))
+    for(const {r,event:p} of cash){
+      const j=++at
+      body+=row(j,cell('B'+j,r.symbol)+cell('C'+j,date(p.ex),16)+(p.pay?cell('D'+j,date(p.pay),16):'')+
+        cell('E'+j,p.currency??'USD')+cell('F'+j,p.amount)+
+        (p.close?cell('G'+j,p.close,17)+cell('H'+j,1+p.amount/p.close,2,'1+F'+j+'/G'+j):''))
+    }
+  }
+  for(const r of input.filter(x=>x.value===null)){
+    const j=++at
+    body+=row(j,cell('B'+j,r.name)+cell('C'+j,r.symbol)+cell('D'+j,r.note||'Sin datos comparables'))
   }
   files[ws]=files[ws].replace('{{heading}}',esc(title)).replace('{{rows}}',body).replace('{{links}}','')
     .replace('width="15.5"','width="31"').replace('width="15.5"','width="23"')

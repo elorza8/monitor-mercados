@@ -1,3 +1,4 @@
+import {guard} from './returns.ts'
 import {distributions} from './distributions.ts'
 import {excelFiles} from './files.ts'
 import http from 'node:http'
@@ -13,6 +14,7 @@ let books=excelFiles(current)
 let pending
 let slot=0
 async function update(){
+  if(current.paused)return
   if(pending)return pending
   const now=new Date()
   const k=Math.floor(+now/900000)
@@ -23,6 +25,7 @@ async function update(){
   pending=refresh(current,now).then(async next=>{
     if(Object.keys(next.quotes).length<12||next.errors.length>=15)throw Error('Faltan cotizaciones. Se conserva el último corte.')
     next.income=await distributions(next,current.income)
+    guard(next,current)
     await writeFile(source+'.tmp',JSON.stringify(next))
     await rename(source+'.tmp',source)
     current=next

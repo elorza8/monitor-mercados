@@ -1,4 +1,4 @@
-import {returns,etfLabel,fileFor} from './returns.ts'
+import {archiveOf,returns,etfLabel,fileFor} from './returns.ts'
 import {markets,santiago,type Currency,type Snapshot} from './model.ts'
 import {ranking,views,periods,type View,type Period} from './rank.ts'
 import {countries} from './universe.ts'
@@ -33,5 +33,7 @@ export function excelFiles(raw:Snapshot){
     if(reports.length)books.set(fileFor(data,'reportes-'+cur+'.xlsx'),()=>workbook(reports))
   }
   }
+  const archived=archiveOf(raw)
+  if(archived)for(const [name,make] of excelFiles(archived))books.set(name,make)
   return books
 }

@@ -122,3 +122,79 @@ if(data.income){
   }
 }
 console.log('EEMA: precio, pago en fecha ex, YTD, semana y conversión a CLP correctos.')
+
+// Every view is independently reconciled to unadjusted endpoints and cash flows.
+import {archiveOf,guard} from './returns.ts'
+import {backfill,mergePayouts} from './distributions.ts'
+let comparisons=0
+for(const cut of [data,archiveOf(data)].filter(Boolean)){
+  const tr=returns(cut,true)
+  for(const cur of ['USD','CLP'])for(const period of Object.keys(periods))for(const view of Object.keys(views)){
+    const raw=ranking(cut,cur,period,view),adjusted=ranking(tr,cur,period,view)
+    for(const r of adjusted){
+      const a=raw.find(v=>v.id===r.id)
+      if(r.value===null)continue
+      assert(a.rawStart&&a.rawEnd)
+      const [from,x]=a.rawStart,[to,y]=a.rawEnd
+      let factor=1
+      for(const p of cut.income?.events[r.id]??[])if(p.ex>from&&p.ex<=to){
+        const local=p.currency==='CLP'?'clp':'usd'
+        const quote=cut.quotes[r.id]
+        const ex=quote[local].find(t=>t[0]===p.ex)?.[1]??p.close
+        assert(ex>0)
+        factor*=1+p.amount/ex
+      }
+      close(a.price,100*(y/x-1))
+      close(r.value,100*(y/x*factor-1))
+      close(a.total,r.total)
+      if(view==='equal'){assert(r.ref!==null);close(r.ref,r.refTotal)}
+      if(view==='assets'&&period==='ytd')close(r.value,100*report(tr,{id:r.id,cur}).latest.ytd)
+      comparisons++
+    }
+  }
+}
+if(data.archive&&data.checked.startsWith('2026-12-18')){
+  const a=archiveOf(data)
+  const weekly=cut=>ranking(returns(cut,true),'USD','week','assets').find(r=>r.id==='asia')
+  close(weekly(a).price,-17.72886188);close(weekly(a).value,-1.95247939)
+  close(weekly(data).value,1.09995166)
+  close(weekly(data).price,-15.1675838)
+  assert.equal(weekly(data).rawStart[0],'2026-12-11')
+  assert.equal(weekly(a).rawEnd[0],'2026-12-16')
+  assert.equal(weekly(data).rawEnd[0],'2026-12-18')
+  assert.equal(a.quotes.cl.usd.at(-2)[0],'2026-12-15')
+  assert.equal(data.income.events.EWZ.at(-1).amount,.968988)
+  assert.equal(data.income.events.chb[0].currency,'CLP')
+  assert.equal(comparisons,2*2*4*(12+9+45+11+12))
+}
+const clone=()=>({year:2026,checked:example.checked,quotes:{asia:structuredClone(example)},errors:[],income:{events:{asia:evt},issues:[],checked:example.checked}})
+for(const change of [t=>delete t.income,t=>delete t.income.events.asia,t=>t.income.issues.push('asia'),t=>t.income.checked='2026-12-14T16:00:00Z']){
+  const t=clone();change(t);assert(!returns(t,true).quotes.asia);assert(returns(t,false).quotes.asia)
+}
+assert.equal(reinvested(example,[evt[1],evt[1]]),null)
+assert.equal(reinvested(example,[{ex:'2026-12-10',amount:1}]),null)
+assert.deepEqual(reinvested(example,[{ex:'2025-12-31',amount:7},{ex:'2026-12-17',amount:3}]).usd,prices)
+const problem=clone()
+problem.income.events.asia=[]
+guard(problem,{...clone(),quotes:{asia:{...example,usd:prices.slice(0,4)}}})
+assert(problem.income.issues.includes('asia'))
+const corrected=mergePayouts([{ex:'2026-12-15',amount:.968988}],[{ex:'2026-12-15',amount:1.14217}],'2025-12-01','2026-12-16')
+assert.equal(corrected[0].amount,.968988)
+assert.throws(()=>mergePayouts([],evt,'2026-01-01','2026-12-17'))
+const patch=clone()
+patch.fx=[['2026-12-11',910]]
+patch.quotes.asia.usd[2][1]=99
+backfill(patch,'asia',[['2026-12-11',99.95],['2026-12-16',80]],'2026-12-16')
+close(patch.quotes.asia.clp[2][1],99.95*910)
+close(patch.quotes.asia.usd.at(-1)[1],82.2)
+const gap=clone()
+gap.quotes.sp=example
+gap.quotes.asia.usd=prices.filter(p=>p[0]!=='2026-12-11')
+gap.quotes.asia.usd.splice(2,0,['2026-12-10',100])
+assert.equal(ranking(gap,'USD','week','assets').find(x=>x.id==='asia').value,null)
+const constant=dates.map(d=>[d,100])
+assert.deepEqual(magnificent([constant,constant]),constant)
+assert.equal(range([['2026-12-10',1],['2026-12-14',1.1]],'week','2026-12-16').first[0],'2026-12-10')
+assert.equal(range([['2025-12-31',1],['2026-12-14',1.1]],'day','2026-12-16'),null)
+console.log(comparisons,'retornos conciliados en ambas monedas. Controles de reparto, calendario y rebalanceo correctos.')
+

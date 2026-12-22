@@ -1,3 +1,4 @@
+import {Breakdown} from './breakdown'
 import {useState,useRef} from 'react'
 import {RefreshCw,ImageDown,FileSpreadsheet,ChevronDown,ArrowDownRight,ArrowUpRight} from 'lucide-react'
 import {santiago,type Currency,type Snapshot} from './model'
@@ -29,9 +30,10 @@ function asOf(rows:Ranked[]){
   const ends=dates(rows)
   return !ends.length?'Sin datos':(ends[0]!==ends.at(-1)?date(ends[0])+' – ':'')+date(ends.at(-1),true)
 }
-function Bars({rows,title,dual,filename,currency,file}:{file:string,currency:Currency,rows:Ranked[],title:string,dual:boolean,filename:string}){
+function Bars({rows,title,dual,filename,currency,file,onPick}:{onPick:(id:string)=>void,file:string,currency:Currency,rows:Ranked[],title:string,dual:boolean,filename:string}){
   const ref=useRef<SVGSVGElement>(null)
-  const [highlight,pick]=useState('')
+  const [highlight,hover]=useState('')
+  const pick=(id:string)=>{hover(id);onPick(id)}
   const [error,setError]=useState(false)
   const {ticks,start,end,digits}=scale(rows)
   const pos=(v:number)=>238+390*(v-start)/(end-start)
@@ -50,8 +52,8 @@ function Bars({rows,title,dual,filename,currency,file}:{file:string,currency:Cur
     const svg=ref.current.cloneNode(true) as SVGSVGElement
     svg.querySelectorAll('.screenOnly').forEach(el=>el.remove())
     svg.querySelectorAll('.printOnly').forEach(el=>el.removeAttribute('display'))
-    svg.setAttribute('viewBox','0 -36 660 '+(h+72))
-    svg.setAttribute('width','660');svg.setAttribute('height',String(h+72))
+    svg.setAttribute('viewBox','0 -36 740 '+(h+72))
+    svg.setAttribute('width','740');svg.setAttribute('height',String(h+72))
     try{await saveImage(svg,filename)}catch{setError(true)}
   }
   return <section className="panel ranking">
@@ -69,16 +71,16 @@ function Bars({rows,title,dual,filename,currency,file}:{file:string,currency:Cur
       <svg ref={ref} width="740" height={h} viewBox={'0 0 740 '+h} xmlns="http://www.w3.org/2000/svg" fontFamily="Calibri,Arial,sans-serif" fontSize="18" fill="#485b76" role="group" aria-label={title}>
         <rect x="0" y="-36" width="740" height={h+72} fill="white"/>
         <g className="printOnly" display="none"><text x="18" y="-10" fontWeight="bold" fill="#163865">{title}</text>
-        <text x="18" y={h+20} fontSize="13">SIGAL · Precios referenciales{dual?'   |   Azul = igual peso, gris = capitalización':''}</text><text x="642" y={h+20} fontSize="13" textAnchor="end">{asOf(rows)}</text></g>
+        <text x="18" y={h+20} fontSize="13">SIGAL · Rendimientos referenciales{dual?'   |   Azul = igual peso, gris = capitalización':''}</text><text x="722" y={h+20} fontSize="13" textAnchor="end">{asOf(rows)}</text></g>
         <path d={'M'+pos(0)+' 3V'+(h-42)} stroke="#bdc9d9" strokeWidth="1.5"/>
         {ticks.map((v,i)=><text key={i} x={pos(v)} y={h-10} textAnchor="middle" fill="#64728b" fontSize="16">{number(v,digits)}%</text>)}
-        {rows.map((r,i)=><g key={r.id} transform={'translate(0 '+(i*36+18)+')'} role="button" tabIndex={0} aria-label={label(r)+details(r)} onFocus={()=>pick(r.id)} onMouseEnter={()=>pick(r.id)} onClick={()=>pick(r.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')pick(r.id)}}>
+        {rows.map((r,i)=><g key={r.id} transform={'translate(0 '+(i*36+18)+')'} style={{cursor:'pointer'}} role="button" tabIndex={0} aria-label={label(r)+details(r)} onFocus={()=>hover(r.id)} onMouseEnter={()=>hover(r.id)} onClick={()=>pick(r.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')pick(r.id)}}>
           <title>{label(r)+details(r)}</title>
           <rect className="screenOnly" width="740" height="35" y="-17" rx="4" fill={highlight===r.id?'#155ec80a':'transparent'}/>
           <text x="220" y="6" textAnchor="end" fontSize={r.name.length>22?17:18}>{r.name}{r.lag?' *':''}</text>
           {bar(r.value,dual?-10:-6,blue)}{dual&&bar(r.ref,1,neutral)}
-          <text className="screenOnly" textAnchor="end" x="733" y={dual?-1:6} fontSize={dual?15:17} fontWeight="bold" fill="#233d63">{percent(r.value)}</text>
-          {dual&&<text className="screenOnly" textAnchor="end" x="733" y="14" fontSize="14" fill="#607188">{percent(r.ref)}</text>}
+          <text textAnchor="end" x="733" y={dual?-1:6} fontSize={dual?15:17} fontWeight="bold" fill="#233d63">{percent(r.value)}</text>
+          {dual&&<text textAnchor="end" x="733" y="14" fontSize="14" fill="#607188">{percent(r.ref)}</text>}
         </g>)}
       </svg>
     </div>
@@ -86,7 +88,7 @@ function Bars({rows,title,dual,filename,currency,file}:{file:string,currency:Cur
     {error&&<small role="alert">No se pudo generar el PNG.</small>}
   </section>
 }
-function World({rows,period,cur,filename,mode}:{mode:string,rows:Ranked[],period:Period,cur:Currency,filename:string}){
+function World({rows,period,cur,filename,mode,inspect}:{inspect:(id:string)=>void,mode:string,rows:Ranked[],period:Period,cur:Currency,filename:string}){
   const [selected,select]=useState('CL')
   const [hover,setHover]=useState('')
   const [error,setError]=useState(false)
@@ -127,6 +129,7 @@ function World({rows,period,cur,filename,mode}:{mode:string,rows:Ranked[],period
     <div className="countrySelect"><label><select aria-label="Mercado del mapa" value={active.iso} onChange={e=>{setHover('');select(e.target.value)}}>{[...rows].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(r=><option key={r.id} value={r.iso}>{r.name}</option>)}</select><ChevronDown size={15}/></label>
     <span>{active.symbol}{active.lag?' · Con rezago':''}<small>{active.first?date(active.first[0])+' – '+date(active.last?.[0]):'Sin datos comparables'}</small></span>
     <strong className={tone(active.value)}>{percent(active.value)}</strong></div>
+    <button className="mapCalc" onClick={()=>inspect(active.id)}>{active.method==='ETF'?'Precio '+percent(active.price)+'  ·  Con repartos '+percent(active.total):active.method} · Ver cálculo ↗</button>
     <div className="leaders">{[true,false].map(up=><div key={String(up)}>
       <b>{up?<ArrowUpRight size={17} color="#0a916f"/>:<ArrowDownRight size={17} color="#ca4050"/>}{up?'Mayores alzas':'Mayores caídas'}</b>
       {(up?plus:minus)===0&&<small>Sin {up?'alzas':'caídas'}</small>}
@@ -136,34 +139,32 @@ function World({rows,period,cur,filename,mode}:{mode:string,rows:Ranked[],period
   </section>
 }
 export function Pulse({raw,setIncome,data,cur,loading,update}:{raw:Snapshot,setIncome:(b:boolean)=>void,data:Snapshot,cur:Currency,loading:boolean,update:()=>void}){
-  const [period,change]=useState<Period>('ytd'),[view,switchTo]=useState<View>('assets'),[zone,filter]=useState('')
+  const [period,change]=useState<Period>(raw.paused?'week':'ytd'),[view,switchTo]=useState<View>('assets'),[zone,filter]=useState('')
+  const [focus,pick]=useState(''),[opened,reveal]=useState(0)
   const day=santiago(new Date(data.checked)),{start}=limits(period,day)
   const rows=ranking(data,cur,period,view,zone),geo=ranking(data,cur,period,'countries')
   const mode=etfLabel(data)
   const filename='SIGAL-'+period+'-'+cur+'-'+day+(data.reinvest?'-reinv':'-precio')
-  const asia=rows.find(r=>r.id==='asia')
-  const ex=raw.income?.events.asia?.findLast(p=>!!asia?.first&&!!asia?.last&&p.ex>asia.first[0]&&p.ex<=asia.last[0])
-  const priceReturn=ex?ranking(raw,cur,period,view).find(r=>r.id==='asia')?.value:null
   const local=location.protocol==='file:'
-  const largeMoves=ranking(data,cur,'day',view,zone).filter(r=>r.value!==null&&Math.abs(r.value)>=10)
-  const info=period==='ytd'?'Desde el último cierre de '+(data.year-1):period==='day'?'Últimas dos observaciones por mercado':'Semana del '+date(start,true)
+  const largeMoves=rows.filter(r=>period==='day'&&r.total!==null&&Math.abs(r.total)>=10)
+  const info=period==='ytd'?'Desde el último cierre de '+(data.year-1):period==='day'?'Últimas dos observaciones por mercado':'Base '+date(rows.find(r=>r.first)?.first?.[0])+' · '+asOf(rows)
   return <>
     <div className="pulseControls">
       <div className="periods" role="group" aria-label="Horizonte">{(Object.keys(periods) as Period[]).map(k=><button key={k} aria-pressed={k===period} onClick={()=>change(k)}>{periods[k]}</button>)}</div>
       <span>{info}</span>
-      {raw.income&&<div className="incomeSwitch"><span>ETF en EE.UU.</span><div className="periods" role="group" aria-label="Retorno de ETF en EE.UU."><button aria-pressed={!!data.reinvest} onClick={()=>setIncome(true)}>Con repartos</button><button aria-pressed={!data.reinvest} onClick={()=>setIncome(false)}>Solo precio</button></div></div>}
-      {local?<small>Archivo sin conexión · datos guardados</small>:<button className="sync" onClick={update} disabled={loading}><RefreshCw size={15} className={loading?'spin':''}/>{loading?'Consultando…':'Cada 15 min'}</button>}
+      {raw.income&&<div className="incomeSwitch"><span>ETF</span><div className="periods" role="group" aria-label="Retorno de ETF en EE.UU."><button aria-pressed={!!data.reinvest} onClick={()=>setIncome(true)}>Con repartos</button><button aria-pressed={!data.reinvest} onClick={()=>setIncome(false)}>Solo precio</button></div></div>}
+      {raw.paused?<small className="paused">Actualización en pausa</small>:local?<small>Archivo sin conexión · datos guardados</small>:<button className="sync" onClick={update} disabled={loading}><RefreshCw size={15} className={loading?'spin':''}/>{loading?'Consultando…':'Cada 15 min'}</button>}
     </div>
-    <div className="sections" role="group" aria-label="Contenido del ranking">{(Object.keys(views) as View[]).map(k=><button key={k} aria-pressed={view===k} onClick={()=>switchTo(k)}>{views[k]}</button>)}
+    <div className="sections" role="group" aria-label="Contenido del ranking">{(Object.keys(views) as View[]).map(k=><button key={k} aria-pressed={view===k} onClick={()=>{switchTo(k);pick('')}}>{views[k]}</button>)}
       {view==='countries'&&<select aria-label="Filtrar ranking por región" value={zone} onChange={e=>filter(e.target.value)}><option value="">Todas las regiones</option>{zones.map(r=><option key={r}>{r}</option>)}</select>}
     </div>
+    <Breakdown rows={rows} id={focus} cur={cur} adjusted={!!data.reinvest} pick={pick} filename={filename+'-'+view} opened={opened}/>
     <div className="pulseGrid">
-      <Bars file={fileFor(data,rankingName(view,period,cur,zone))} currency={cur} rows={rows} dual={view==='equal'} title={views[view]+' · '+periods[period]+' · '+cur+(view==='countries'&&zone?' · '+zone:view==='sectors'||view==='equal'?' · EE.UU.':'')+' · '+mode} filename={filename+'-'+view}/>
-      <World mode={mode} rows={geo} cur={cur} period={period} filename={filename+'-Mapa'}/>
+      <Bars onPick={id=>{pick(id);reveal(n=>n+1)}} file={fileFor(data,rankingName(view,period,cur,zone))} currency={cur} rows={rows} dual={view==='equal'} title={views[view]+' · '+periods[period]+' · '+cur+(view==='countries'&&zone?' · '+zone:view==='sectors'||view==='equal'?' · EE.UU.':'')+' · '+mode} filename={filename+'-'+view}/>
+      <World inspect={id=>{filter('');switchTo('countries');pick(id);reveal(n=>n+1)}} mode={mode} rows={geo} cur={cur} period={period} filename={filename+'-Mapa'}/>
     </div>
-    {ex&&<div className="incomeNote"><b>EEMA · Asia emergente</b><span>Reparto de US$ {number(ex.amount,6)} por cuota el {date(ex.ex,true)} (fecha ex). {data.reinvest?'Retorno solo por precio en el período '+percent(priceReturn??null)+'.':'El retorno mostrado excluye el reparto.'}</span><a href="https://www.ishares.com/us/products/239629/" target="_blank" rel="noreferrer">iShares ↗</a></div>}
-    {data.reinvest&&raw.income?.issues.length!==0&&<div className="quality">Hay repartos sin verificar. Se mantiene el último historial disponible para {raw.income?.issues.map(id=>id==='asia'?'EEMA':id.toUpperCase()).join(', ')}.</div>}
+    {!!raw.income?.issues.length&&<div className="quality">Ajuste pendiente para {raw.income.issues.map(id=>id==='asia'?'EEMA':id.toUpperCase()).join(', ')}. El retorno con repartos se omite hasta verificar los datos.</div>}
     {period!=='previous'&&largeMoves.length>0&&<div className="quality">Variación entre las dos últimas observaciones de al menos 10% en valor absoluto · {largeMoves.map(r=>r.symbol).join(', ')}. Conviene verificar el precio y posibles ajustes antes de usarlo en un informe.</div>}
-    <div className="fineprint"><span>{view==='assets'?'Bonos Chile usa CFIETFCC, de deuda corporativa local. ':view==='equal'?'Igual peso frente a capitalización en el S&P 500 y sus sectores, usando las últimas fechas comunes. ':view==='sectors'?'ETF sectoriales del S&P 500. ':''}Mapa con índices y ETF en USD o su equivalente en pesos.</span><span>Precios referenciales · La sesión en curso puede variar.</span></div>
+    <div className="fineprint"><span>{view==='assets'?'Bonos Chile usa CFIETFCC, de deuda corporativa local. ':view==='equal'?'Igual peso frente a capitalización en el S&P 500 y sus sectores, usando las últimas fechas comunes. ':view==='sectors'?'ETF sectoriales del S&P 500. ':''}El ajuste por repartos cubre los ETF. El IPSA ya incorpora dividendos y los futuros pueden cambiar de contrato.</span><span>{data.closed?'Cierres de mercado':'Datos referenciales · El corte intradiario puede variar.'}</span></div>
   </>
 }

@@ -1,3 +1,4 @@
+import {guard} from './returns.ts'
 import {distributions} from './distributions.ts'
 import {cloud} from './cloud.ts'
 import {refresh} from './provider.ts'
@@ -19,6 +20,7 @@ if(process.env.PREVIOUS_SITE){
 }
 const data=process.env.GITHUB_ACTIONS==='true'?await cloud(last):await refresh(last)
 data.income=await distributions(data,last?.income)
+guard(data,last)
 console.log('Repartos pendientes',data.income.issues)
 console.log('Consultadas',Object.keys(data.quotes).length,'Con rezago',data.errors)
 for(const [id,v] of Object.entries(data.quotes).slice(0,12))console.log(id,v.usd[0],v.usd.at(-1),performance(v.usd)?.toFixed(2))

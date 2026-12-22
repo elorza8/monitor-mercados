@@ -73,3 +73,35 @@ main.wrap{padding-top:19px}.pulseControls{gap:16px;flex-wrap:wrap;color:#526986;
 @media(max-width:900px){.incomeSwitch{order:4;margin-left:0}.incomeSwitch>span{display:block}}
 @media(max-width:635px){.pulseControls{justify-content:space-between}.pulseControls>.periods{order:0}.incomeSwitch{order:1;gap:5px;font-size:.67rem}.pulseControls .incomeSwitch+button,.pulseControls .incomeSwitch+small{order:2}.incomeSwitch .periods{width:auto}.incomeSwitch .periods button{padding:0 7px;height:25px}.incomeNote{font-size:.73rem}.incomeNote a{margin-left:0}}
 @media(max-width:420px){.incomeSwitch>span{display:none}}
+.cutControls,.cutSelect,.reconcile,.via,.numbers,.how,.auditMenu,.auditMenu label,.payoutTags{display:flex;align-items:center;gap:12px}
+.cutControls{gap:26px}.cutSelect{gap:9px;font-size:.8rem;color:#d5e7ff}
+.cutSelect select,.auditMenu select{font:inherit;max-width:100%;background:#fff;color:#173e6c;border:1px solid #d5e1f1;cursor:pointer;padding:9px 10px;border-radius:7px;font-weight:580}
+.pulseControls small.paused{display:flex;align-items:center;gap:7px;font-weight:550;color:#785726}
+.paused:before{content:'';width:6px;height:8px;border-inline:2px solid #a27536}
+.breakdown{border:1px solid #cbdcf2;background:#f8fbff;border-radius:12px;margin:0 0 16px;color:#395473;font-size:.807rem;overflow:hidden}
+.reconcile{padding:13px 20px;justify-content:space-between;flex-wrap:wrap;gap:13px}
+.via{color:#1459b8;gap:11px}.via b{color:#1a3966;font-size:.895rem}.via small,.numbers b,.figures b{display:block}
+.via small{margin-top:4px;font-size:.765rem;color:#536e8b}
+.numbers{gap:22px;font-size:.75rem;color:#58708d;font-variant-numeric:tabular-nums}
+.numbers b{margin-top:3px;font-size:1rem;font-weight:580}.numbers .chosen{color:#133967;font-weight:640}.numbers .chosen b{font-weight:730}
+.numbers>div:last-child{padding-left:19px;border-left:1px solid #ccd9eb}
+.how,.auditMenu button,.mapCalc{border:1px solid #d0dff3;color:#1257ab;gap:6px;padding:8px 12px;background:#fff;border-radius:7px;font-weight:580;font-size:.8rem}
+.how:hover,.auditMenu button:hover,.mapCalc:hover,.payoutTags button:hover{background:#eaf2ff}
+.expanded .how svg{transform:rotate(180deg)}
+.auditBody{border-top:1px solid #dce7f4;padding:14px 20px;background:#fff;line-height:1.55}
+.auditMenu{justify-content:space-between;flex-wrap:wrap}.auditMenu label{min-width:0}.auditMenu select{min-width:0}
+.figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:14px 0 0;color:#5a738e;font-size:.775rem}
+.figures b{color:#173860;font-size:.92rem;font-weight:600}.auditBody p{margin:13px 0 2px}
+.exTable{overflow:auto}.exTable table{width:100%;font-size:.78rem;text-align:right;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.exTable th,.exTable td{padding:7px 10px;border-bottom:1px solid #edf2fa}.exTable th{background:#f0f5fc;color:#42628a}.exTable th:first-child,.exTable td:first-child{text-align:left}
+.payoutTags{gap:5px;flex-wrap:wrap;margin-top:14px}.payoutTags span{margin-right:6px}
+.payoutTags button{color:#2b598a;border:1px solid #dae6f2;font-size:.735rem;border-radius:6px;padding:6px 8px}.payoutTags button[aria-pressed=true]{background:#195eb5;color:white}
+.mapCalc{align-self:start;font-size:.76rem;font-weight:540;margin-top:8px;border:0;background:#f1f6fd;padding:7px 10px}
+.scrollBars>svg g[role=button]:hover text:first-of-type{fill:#1459bb}
+@media(max-width:1070px){.cutSelect>span{display:none}.cutControls{gap:15px}.numbers{gap:11px}.numbers>div:last-child{padding-left:12px}}
+@media(max-width:885px){.mast{align-items:start;flex-direction:column;gap:16px}.cutControls{width:100%;justify-content:space-between}.cutSelect>span{display:block}.via{flex:1}.reconcile{padding:12px 14px}.numbers{order:3;width:100%;justify-content:space-between}.numbers>div:last-child{padding-left:9%}.figures{grid-template-columns:1fr 1fr}.auditBody{padding:12px 14px}}
+@media(max-width:635px){.cutControls .master>span,.cutSelect>span,.via svg{display:none}.mast .master{width:auto}.mast .time{font-size:.75rem}.mast{padding:15px 0 17px}.via b{font-size:.79rem}.via small,.numbers{font-size:.69rem}.numbers b{font-size:.86rem}.how{font-size:.72rem;padding:7px;gap:3px}.numbers>div:last-child{padding-left:4%}.numbers{gap:6px}.auditMenu label{display:grid;width:100%;gap:4px}.figures b{font-size:.8rem}.figures{font-size:.7rem}.pulseControls>.periods button{font-size:clamp(.59rem,2.58vw,.76rem);padding:0 4px}.pulseControls small.paused{font-size:.65rem}.cutSelect select{font-size:.76rem;padding:9px 5px}.pulseControls .incomeSwitch>span{display:none}.pulseControls>span{width:100%;order:3}.pulseControls>.periods{justify-content:space-between;width:100%}.pulseControls>.periods button{flex:auto}.mapCalc{font-size:.69rem}.numbers svg{width:12px}}
+@media(max-width:635px){.pulseControls>span{display:block;font-size:.725rem}.cutControls{min-width:0}.master .toggle button{min-width:34px}}
+.master .toggle button[aria-pressed=false]{background:transparent;color:#e3efff}
+.master .toggle button[aria-pressed=false]:hover{background:#ffffff24}
+
