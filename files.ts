@@ -1,3 +1,5 @@
+import {cotBook} from './cotbook.ts'
+import {cotFilename,inWindow,windows,type WindowKey} from './horizons.ts'
 import {archiveOf,returns,etfLabel,fileFor} from './returns.ts'
 import {markets,santiago,type Currency,type Snapshot} from './model.ts'
 import {ranking,views,periods,type View,type Period} from './rank.ts'
@@ -32,6 +34,13 @@ export function excelFiles(raw:Snapshot){
     for(const r of reports)books.set(fileFor(data,r.instrument.id+'-'+cur+'.xlsx'),()=>workbook([r]))
     if(reports.length)books.set(fileFor(data,'reportes-'+cur+'.xlsx'),()=>workbook(reports))
   }
+  }
+  if(!raw.archived)for(const p of raw.cot?.positions??[]){
+    for(const key of Object.keys(windows) as WindowKey[]){
+      const series=inWindow(p,key)
+      if(series.length<2)continue
+      for(const mode of ['both','net'] as const)books.set(cotFilename(p,key,mode)+'.xlsx',()=>cotBook(p,series,mode))
+    }
   }
   const archived=archiveOf(raw)
   if(archived)for(const [name,make] of excelFiles(archived))books.set(name,make)

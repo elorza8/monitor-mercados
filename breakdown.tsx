@@ -19,7 +19,7 @@ const note:Record<string,string>={
 export function Breakdown({rows,id,pick,cur,adjusted,filename,opened}:{opened:number,rows:Ranked[],id:string,pick:(id:string)=>void,cur:Currency,adjusted:boolean,filename:string}){
   const [open,expand]=useState(false)
   const ref=useRef<HTMLElement>(null)
-  useEffect(()=>{if(opened){expand(true);ref.current?.scrollIntoView({block:'nearest'})}},[opened])
+  useEffect(()=>{if(opened){expand(true);ref.current?.scrollIntoView({block:'start'})}},[opened])
   const primary=rows.find(x=>x.id===id)??[...rows].sort((a,b)=>Math.abs(b.impact??0)-Math.abs(a.impact??0))[0]
   if(!primary)return null
   const r=primary,etf=r.method==='ETF',last=r.payouts.at(-1)

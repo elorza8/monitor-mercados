@@ -1,3 +1,4 @@
+import {Matrix} from './matrix'
 import {Breakdown} from './breakdown'
 import {useState,useRef} from 'react'
 import {RefreshCw,ImageDown,FileSpreadsheet,ChevronDown,ArrowDownRight,ArrowUpRight} from 'lucide-react'
@@ -166,5 +167,6 @@ export function Pulse({raw,setIncome,data,cur,loading,update}:{raw:Snapshot,setI
     {!!raw.income?.issues.length&&<div className="quality">Ajuste pendiente para {raw.income.issues.map(id=>id==='asia'?'EEMA':id.toUpperCase()).join(', ')}. El retorno con repartos se omite hasta verificar los datos.</div>}
     {period!=='previous'&&largeMoves.length>0&&<div className="quality">Variación entre las dos últimas observaciones de al menos 10% en valor absoluto · {largeMoves.map(r=>r.symbol).join(', ')}. Conviene verificar el precio y posibles ajustes antes de usarlo en un informe.</div>}
     <div className="fineprint"><span>{view==='assets'?'Bonos Chile usa CFIETFCC, de deuda corporativa local. ':view==='equal'?'Igual peso frente a capitalización en el S&P 500 y sus sectores, usando las últimas fechas comunes. ':view==='sectors'?'ETF sectoriales del S&P 500. ':''}El ajuste por repartos cubre los ETF. El IPSA ya incorpora dividendos y los futuros pueden cambiar de contrato.</span><span>{data.closed?'Cierres de mercado':'Datos referenciales · El corte intradiario puede variar.'}</span></div>
+    <Matrix switchView={v=>{switchTo(v);pick('');filter('')}} data={data} cur={cur} view={view} zone={zone} inspect={(id,p)=>{change(p);pick(id);reveal(n=>n+1)}}/>
   </>
 }

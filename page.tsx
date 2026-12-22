@@ -37,11 +37,17 @@ function Method(){
     <p>El mapa muestra mercados bursátiles, con el S&amp;P 500 para EE.UU., IPSA para Chile y ETF en dólares para los demás. Pueden diferir de los índices locales. Las regiones usan referencias propias. Los <a href="https://www.ssga.com/us/en/individual/capabilities/equities/sector-investing/select-sector-etfs" target="_blank" rel="noreferrer">sectores del S&amp;P 500</a> se aproximan con ETF de State Street. Comparamos ETF equiponderados de Invesco con SPY y los ETF sectoriales para las mismas fechas. La diferencia se expresa en puntos porcentuales.</p>
     <h3>Controles de calidad</h3><p>Solo se usan repartos cuya fecha ex sea posterior a la base y no posterior al corte. Se excluye el retorno ajustado si faltan datos del pago o del cierre ex. Los precios históricos de los ETF ya reflejan los desdoblamientos. Los rebalanceos internos del fondo quedan en su cotización. En un corte nuevo, un salto diario de al menos 10% después de ajustar los repartos de un ETF se marca para revisión.</p>
     <p>En el corte histórico de diciembre de 2026 los cierres del IPSA del 14 al 18 se completaron con <a href="https://www.df.cl/mercados/bolsa-monedas/bolsas-hoy-8rbxr" target="_blank" rel="noreferrer">Diario Financiero</a>. La comparación intradiaria conserva las últimas cotizaciones disponibles al mediodía del 16. El informe de posiciones tiene su propia fecha de referencia.</p>
+    <h3>Posiciones en futuros</h3>
+    <p>Usamos los informes de la CFTC de fondos apalancados en futuros financieros y gestores de dinero en materias primas. El neto equivale a los contratos largos menos los cortos. Para comparar mercados dividimos cada saldo por el interés abierto del contrato. Una caída del interés abierto puede elevar esta proporción aunque las posiciones se mantengan.</p>
+    <p>El percentil compara el último corte con las observaciones anteriores de tres años y cuenta la mitad de los empates. El gráfico permite acortar la ventana sin cambiar ese percentil. Para los cambios a una o más semanas buscamos el último informe en la fecha objetivo o antes. Los días exactos aparecen en la tabla.</p>
     <h3>Frecuencia</h3><p>Durante la pausa se muestran cortes históricos sin consultas automáticas. Con la actualización habilitada, la página consulta los datos cada 15 minutos. El servicio local se actualiza mientras está encendido. La tarea para GitHub Pages solicita datos cada 15 minutos de 08 a 19 h de lunes a viernes y todos los días a las 17:00 de Santiago. La frecuencia efectiva depende del servidor y de cada proveedor. Puede haber retrasos. Si una fuente falla se mantiene la última serie disponible, identificada con rezago. El archivo HTML sin conexión solo muestra la instantánea incluida.</p>
     <p>Monitor independiente de carácter informativo. Los códigos identifican las referencias y no implican una conexión a Bloomberg ni el respaldo de una institución financiera. Mapa de Natural Earth.</p>
   </div>
 }
 export default function Page(){
+  useEffect(()=>{
+    if(['#comparador','#detalle','#mercados'].includes(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  },[])
   const [current,setData]=useState(seed as unknown as Snapshot)
   const [intraday,chooseCut]=useState(false)
   const raw=useMemo(()=>intraday?archiveOf(current)??current:current,[current,intraday])
@@ -139,9 +145,14 @@ export default function Page(){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SIGAL-YTD-'+santiago(new Date(data.checked))+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
   }
   return <SnapshotContext.Provider value={data}>
-    <header>
+    <header id="mercados">
       <nav><div className="wrap bar">
         <div className="brand"><svg width="37" height="34" viewBox="3 7 36 26" aria-hidden><path d="M5 31l6-14h7l-6 14z" fill="#b7f5ff"/><path d="M14 31l9-21h7l-9 21z" fill="#42d0fb"/><path d="M23 31l7-16h7l-7 16z" fill="#538dff"/></svg>SIGAL<span>Mercados</span></div>
+        <div className="jump">
+          <a href="#mercados">Mercados</a><a href="#comparador">Comparador</a>
+          <a href="#crowding" onClick={()=>{const panel=document.querySelector<HTMLDetailsElement>('#crowding');if(panel)panel.open=true}}>Crowding</a>
+          <a href="#detalle">Detalle YTD</a>
+        </div>
         <div className="actions"><button onClick={()=>select('method')} aria-label="Metodología"><BookOpen size={17}/><span>Metodología</span></button><button onClick={exportCSV} disabled={!rows.length} aria-label="Exportar CSV"><Download size={17}/><span>Exportar CSV</span></button></div>
       </div></nav>
       <div className="wrap mast">

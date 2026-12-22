@@ -1,0 +1,77 @@
+.jump{display:flex;align-items:center;gap:4px}
+.jump a{padding:10px 12px;color:#e0edff;text-decoration:none;font-size:.85rem;font-weight:540;border-radius:7px}
+.jump a:hover,.jump a:focus-visible{background:#235088;color:white}
+#detalle,.positions,.trend,.breakdown{scroll-margin-top:14px}
+.positions{margin-top:20px}
+.cotTop button,.cotTable td button{text-align:left}
+.cotTop button+button{margin-left:10px}
+.cotTop button:hover,.cotTable td button:hover{text-decoration:underline}
+.cotTable td button{color:#144fa4}
+.cotTable tbody tr:hover td,.cotTable tbody tr.selectedFuture td{background:#f0f6ff}
+.cotTable .selectedFuture td:first-child{box-shadow:inset 3px 0 #175fcb}
+.cotTable th[aria-sort=ascending]{color:#135aba}
+.cotActions{flex-wrap:wrap;margin:21px 0 6px}
+.cotActions label,.trendHead span,.trendFoot,.cotBody .cotFrom{color:#546984;font-size:.77rem}
+.cotBody .cotFrom{margin:8px 0 12px}
+.cotActions label{display:flex;align-items:center;gap:7px}
+.cotBody select{font:560 .81rem Inter,Arial,sans-serif;color:#21436e;padding:9px 10px;background:white;border:1px solid #cedbe9;border-radius:8px;max-width:100%;cursor:pointer}
+.trend{padding:19px 0 15px;border-block:1px solid #dde6f1}
+.trendHead,.trendFoot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.trendHead>div:first-child,.cotActions h3{margin-right:auto}
+.cotBody h3{font-size:1.03rem;letter-spacing:-.03em;margin:0;font-weight:660}
+.trendHead .periods button,.cotActions .periods button{padding-inline:11px;font-size:.79rem;height:30px}
+.evolution{display:grid;grid-template-columns:minmax(0,1fr) 201px;align-items:center;gap:24px;margin:16px 0 9px}
+.timeline{cursor:crosshair;touch-action:pan-y;min-width:0}
+.timeline:focus-visible{outline:2px solid #76b9ff;outline-offset:2px}
+.timeline svg{display:block;max-width:100%}
+.trendValues{display:grid;gap:12px;padding:14px 16px;border-radius:12px;background:#f5f8fc;font-size:.8rem;color:#415879;font-variant-numeric:tabular-nums}
+.trendValues span,.trendValues b,.trendValues small{display:block}
+.trendValues small{font-size:.71rem;color:var(--muted)}
+.trendValues b{font-size:1.25rem;font-weight:670;margin:2px 0;color:#122d53;letter-spacing:-.02em}
+.trendValues i{display:inline-block;width:15px;height:3px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.trendStamp b,.trendOi b{font-size:.93rem}
+.trendStamp{border-bottom:1px solid #dce6f2;padding-bottom:10px}
+.trendFoot{justify-content:space-between;line-height:1.45}
+@media(max-width:1130px){
+ .jump a{font-size:.78rem;padding-inline:7px}
+ .cotActions h3{flex-basis:100%}
+ .cotTable table{font-size:.76rem}
+ .cotTable th,.cotTable td{padding:9px 6px}
+}
+@media(max-width:1000px){
+ nav .bar{flex-wrap:wrap;height:auto;padding-block:10px 6px;row-gap:6px}
+ .jump{order:3;width:100%;justify-content:center;border-top:1px solid #ffffff26;padding-top:4px}
+ .jump a{padding-inline:18px}
+ .trendHead{display:grid;grid-template-columns:1fr 1fr}
+ .trendHead .periods{justify-content:center}
+ .trendHead .periods button{flex:1}
+ .cotActions label{display:grid;gap:3px}
+}
+@media(max-width:735px){
+ .jump{justify-content:space-between;gap:0}
+ .jump a{font-size:clamp(.63rem,2.85vw,.79rem);padding:8px 2px}
+ .evolution{grid-template-columns:minmax(0,1fr);gap:7px}
+ .trendValues{display:flex;flex-wrap:wrap;justify-content:space-between;padding:11px;gap:9px}
+ .trendValues b{font-size:.92rem}
+ .trendValues span,.trendValues small{font-size:.66rem}
+ .trendStamp{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;padding-bottom:5px}
+ .trendValues .trendStamp b{font-size:.81rem}
+ .trendFoot{gap:7px;font-size:.69rem}
+ .trendHead{gap:8px}
+ .cotBody h3{font-size:.92rem}
+ .cotBody select,.trendHead span,.cotBody .cotFrom{font-size:.71rem}
+ .cotActions{gap:7px}
+ .cotActions label{font-size:.69rem;flex:1}
+ .cotActions .periods button,.trendHead .periods button{font-size:.71rem;padding-inline:5px}
+ .cotActions .periods{width:100%}
+ .cotActions .sync{align-self:end;height:34px}
+ .cotBody select{padding:8px 4px}
+}
+@media(max-width:540px){
+ .trendHead{grid-template-columns:1fr}
+ .trendHead>div:first-child{display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;justify-content:space-between;margin:0}
+ .cotActions label{min-width:105px}
+ .trendValues{gap:6px}
+ .trendValues b{font-size:.83rem}
+ .trendValues small{font-size:.59rem}
+}

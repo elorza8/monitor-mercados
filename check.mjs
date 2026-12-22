@@ -54,7 +54,9 @@ if(sheets.length)assert.equal(new TextDecoder().decode(workbook(sheets).slice(0,
 import {ranking,periods,views,range,monday,scale} from './rank.ts'
 import {countries,sectors,instruments} from './universe.ts'
 import {rankingBook} from './workbook.ts'
-import {quantile,fraction,delta,sample,positionCSV} from './cot.ts'
+import {inWindow,rebase,cotFilename,windows,comparisons as cotComparisons} from './horizons.ts'
+import {cotBook} from './cotbook.ts'
+import {completeHistory,quantile,fraction,delta,sample,positionCSV} from './cot.ts'
 const world=JSON.parse(await readFile('world.json','utf8'))
 assert.equal(countries.length,45)
 assert.equal(sectors.length,11)
@@ -217,3 +219,42 @@ assert.deepEqual(sample([{...one,oi:0}],'2026-12-16'),[])
 close(delta({...one,previous:two},'long'),2)
 assert.equal(quantile([one,two,{...one,date:'2026-12-08'}],'long'),75)
 console.log('CFTC · Ventana de tres años, informes consecutivos, percentiles y variaciones verificados.')
+if(cotRows.some(p=>p.history)&&!data.cot.partial){
+  assert(completeHistory(cotRows))
+  const files=new Set()
+  for(const p of cotRows){
+    const obs=p.history
+    const sorted=sample(obs,p.date)
+    assert.deepEqual(sorted,obs.slice().reverse())
+    for(const k of ['long','short','net'])assert.equal(quantile(sorted,k),p.percentiles[k])
+    for(const key of Object.keys(windows)){
+      const history=inWindow(p,key)
+      assert(history.length>1)
+      assert.equal(history.at(-1).date,p.date)
+      if(key==='3A')assert.deepEqual(history,obs)
+      for(const mode of ['both','net']){
+        const bytes=cotBook(p,history,mode)
+        assert.equal(Buffer.from(bytes.slice(0,2)).toString(),'PK')
+        files.add(cotFilename(p,key,mode))
+      }
+    }
+    assert.equal(rebase(p,0),p)
+    for(const [i,label] of cotComparisons.entries()){
+      if(i===0)continue
+      const day=Date.parse(p.date)-parseInt(label)*604800000
+      const base=sorted.find(point=>Date.parse(point.date)<=day)
+      const compared=rebase(p,i)
+      assert.deepEqual(compared.previous,base)
+      if(base)close(delta(compared,'net'),100*((p.long-p.short)/p.oi-(base.long-base.short)/base.oi))
+    }
+  }
+  assert.equal(files.size,88)
+  const broken=structuredClone(cotRows)
+  broken[0].history.splice(3,1)
+  assert.equal(completeHistory(broken),false)
+  console.log('CFTC · Historial, bases por fecha y 88 gráficos verificados.')
+}
+const irregular={...one,previous:two,history:[mock('2026-12-08',12),two,one]}
+assert.equal(rebase(irregular,1).previous.date,'2026-12-08')
+assert.equal(delta(rebase(irregular,2),'net'),null)
+assert.equal(inWindow({date:'2024-05-31',history:[{date:'2024-02-28'},{date:'2024-02-29'}]},'3M')[0].date,'2024-02-29')

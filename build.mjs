@@ -5,7 +5,7 @@ const {outputFiles}=await build({entryPoints:['entry.tsx'],minify:true,write:fal
 const js=outputFiles[0].text.replaceAll('</script','<\\/script')
 const font=(await readFile('inter.woff2')).toString('base64')
 const favicon=(await readFile('favicon.svg')).toString('base64')
-const css=(await readFile('globals.css','utf8')).replace('/inter.woff2','data:font/woff2;base64,'+font).replace('url(/world.svg)','none')+'\n'+await readFile('pulse.css','utf8')
+const css=(await readFile('globals.css','utf8')).replace('/inter.woff2','data:font/woff2;base64,'+font).replace('url(/world.svg)','none')+'\n'+(await Promise.all(['pulse.css','matrix.css','trends.css'].map(f=>readFile(f,'utf8')))).join('\n')
 const html='<!DOCTYPE html><html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIGAL · Monitor geográfico</title><link rel="icon" href="data:image/svg+xml;base64,'+favicon+'"><style>'+css+'</style></head><body><div id="root"></div><script>'+js+'</script></body></html>'
 await mkdir('dist',{recursive:true})
 await writeFile('dist/index.html',html)
