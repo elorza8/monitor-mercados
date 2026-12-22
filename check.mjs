@@ -54,7 +54,7 @@ if(sheets.length)assert.equal(new TextDecoder().decode(workbook(sheets).slice(0,
 import {ranking,periods,views,range,monday,scale} from './rank.ts'
 import {countries,sectors,instruments} from './universe.ts'
 import {rankingBook} from './workbook.ts'
-import {quantile,fraction} from './cot.ts'
+import {quantile,fraction,delta,sample,positionCSV} from './cot.ts'
 const world=JSON.parse(await readFile('world.json','utf8'))
 assert.equal(countries.length,45)
 assert.equal(sectors.length,11)
@@ -89,7 +89,7 @@ const hist=[{long:9,short:8,oi:10},{long:4,short:3,oi:10},{long:3,short:1,oi:10}
 assert.equal(quantile(hist,'net'),25)
 assert.equal(quantile(hist,'short'),100)
 assert.equal(fraction(hist[0],'net'),.1)
-for(const q of data.cot?.positions||[])assert(q.n>=100&&q.date<=santiago(new Date(data.checked))&&Object.values(q.percentiles).every(x=>x>=0&&x<=100))
+for(const q of data.cot?.positions||[])assert(q.n>=100&&q.date<=santiago(new Date(data.cot.checked))&&Object.values(q.percentiles).every(x=>x>=0&&x<=100))
 console.log('45 mercados, 11 sectores, 40 combinaciones, períodos semanales, CFTC y gráfico de Excel verificados.')
 
 const pairData={year:2026,checked:'2026-12-16T18:00:00Z',quotes:{RSP:{usd:pts.slice(0,4)},SPY:{usd:pts}},errors:[]}
@@ -197,4 +197,23 @@ assert.deepEqual(magnificent([constant,constant]),constant)
 assert.equal(range([['2026-12-10',1],['2026-12-14',1.1]],'week','2026-12-16').first[0],'2026-12-10')
 assert.equal(range([['2025-12-31',1],['2026-12-14',1.1]],'day','2026-12-16'),null)
 console.log(comparisons,'retornos conciliados en ambas monedas. Controles de reparto, calendario y rebalanceo correctos.')
-
+const cotRows=data.cot?.positions??[]
+if(data.cot&&!data.cot.partial){
+  assert.equal(new Set(cotRows.map(r=>r.code)).size,11)
+  assert.equal(new Set(cotRows.map(r=>r.date)).size,1)
+  assert.equal(new Set(cotRows.map(r=>r.previous.date)).size,1)
+  for(const p of cotRows){
+    assert(p.previous.date<p.date)
+    for(const k of ['net','long','short'])assert(Number.isFinite(delta(p,k)))
+    close(delta(p,'long')-delta(p,'short'),delta(p,'net'))
+  }
+  assert.equal(positionCSV(cotRows).split('\r\n').length,12)
+}
+const mock=(date,long)=>({date,long,short:10,oi:100})
+const one=mock('2026-12-16',22),two=mock('2026-12-14',20)
+assert.deepEqual(sample([two,one,one,mock('2023-12-15',9),mock('2023-12-16',7),mock('2026-12-30',9)],'2026-12-22'),[one,two,mock('2023-12-16',7)])
+assert.deepEqual(sample([one,{...one,long:21}],'2026-12-16'),[])
+assert.deepEqual(sample([{...one,oi:0}],'2026-12-16'),[])
+close(delta({...one,previous:two},'long'),2)
+assert.equal(quantile([one,two,{...one,date:'2026-12-08'}],'long'),75)
+console.log('CFTC · Ventana de tres años, informes consecutivos, percentiles y variaciones verificados.')
